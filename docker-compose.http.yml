@@ -1,0 +1,79 @@
+version: "3.8"
+
+services:
+  mcp-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.http
+    ports:
+      - "3100:3100"
+    environment:
+      - MCP_HTTP_PORT=3100
+      - MCP_HTTP_TOKEN=${MCP_HTTP_TOKEN:-}
+      - LANGFUSE_BASE_URL=http://langfuse:3000
+      - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY:-}
+      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY:-}
+      # Pass through credentials from host
+      - JIRA_BASE_URL
+      - JIRA_EMAIL
+      - JIRA_API_TOKEN
+      - GITHUB_TOKEN
+      - DYNATRACE_NONPROD_BASE_URL
+      - DYNATRACE_NONPROD_API_TOKEN
+      - CONFLUENCE_BASE_URL
+      - CONFLUENCE_EMAIL
+      - CONFLUENCE_API_TOKEN
+      - SNOW_INSTANCE_URL
+      - SNOW_USERNAME
+      - SNOW_PASSWORD
+      - XMATTERS_BASE_URL
+      - XMATTERS_USERNAME
+      - XMATTERS_PASSWORD
+    depends_on:
+      langfuse:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3100/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  langfuse:
+    image: langfuse/langfuse:latest
+    ports:
+      - "3030:3000"
+    environment:
+      - DATABASE_URL=postgresql://langfuse:langfuse@langfuse-db:5432/langfuse
+      - NEXTAUTH_URL=http://localhost:3030
+      - NEXTAUTH_SECRET=${LANGFUSE_NEXTAUTH_SECRET:-mysecret}
+      - SALT=${LANGFUSE_SALT:-mysalt}
+      - TELEMETRY_ENABLED=false
+    depends_on:
+      langfuse-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/public/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  langfuse-db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=langfuse
+      - POSTGRES_PASSWORD=langfuse
+      - POSTGRES_DB=langfuse
+    volumes:
+      - langfuse-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  langfuse-data:

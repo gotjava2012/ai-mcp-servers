@@ -1,0 +1,30 @@
+{
+  "name": "mcp-gateway",
+  "license": "Elastic-2.0",
+  "version": "1.0.0",
+  "description": "MCP gateway that orchestrates multiple child MCP servers",
+  "type": "module",
+  "main": "dist/gateway.js",
+  "bin": {
+    "mcp-gateway": "dist/gateway.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/gateway.js",
+    "start:http": "node dist/http-server.js",
+    "test": "tsx test/integration.ts",
+    "test:resilience": "tsx test/resilience.ts",
+    "test:smoke": "tsx test/smoke.ts",
+    "test:smoke:full": "tsx test/smoke.ts --with-creds",
+    "test:updater": "bash test/auto-update.test.sh",
+    "test:all": "npm test && npm run test:smoke && npm run test:updater"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.22.3",
+    "typescript": "^5.7.0"
+  }
+}

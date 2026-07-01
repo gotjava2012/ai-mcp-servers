@@ -1,0 +1,16 @@
+{
+  "servers": [
+    {
+      "name": "alpha",
+      "command": "npx",
+      "args": ["tsx", "test/child-server.ts"],
+      "toolPrefix": "alpha"
+    },
+    {
+      "name": "beta",
+      "command": "npx",
+      "args": ["tsx", "test/child-server-2.ts"],
+      "toolPrefix": "beta"
+    }
+  ]
+}

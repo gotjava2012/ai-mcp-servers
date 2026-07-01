@@ -1,0 +1,17 @@
+{
+  "name": "@mcp/prisma-server",
+  "license": "Elastic-2.0",
+  "version": "3.0.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "setup": "node dist/setup.js"
+  },
+  "dependencies": {
+    "@mcp/sdk": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}

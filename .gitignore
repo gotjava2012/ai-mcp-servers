@@ -1,0 +1,22 @@
+node_modules/
+.env
+.DS_Store
+steering/*
+!steering/well-architected-context.md
+!steering/minimal-engineering-approach.md
+!steering/terraform-best-practices.md
+gateway/dist/
+.update.log
+.ntfy-topic
+monitor-agent/brag-generator.js
+monitor-agent/.monitor-state.json
+monitor-agent/.monitor-tasks.json
+monitor-agent/.monitor.log
+monitor-agent/.skipped-version
+profile-agent/profile-state.json
+filtered-results.json
+*.log
+
+# Legacy shim lock files (deps managed by root workspace)
+*-mcp-server/package-lock.json
+jira-server/package-lock.json

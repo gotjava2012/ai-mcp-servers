@@ -1,0 +1,14 @@
+{
+  "name": "postman-mcp-server",
+  "license": "Elastic-2.0",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "postman-mcp": "./index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "axios": "^1.9.0",
+    "express": "^5.2.1"
+  }
+}

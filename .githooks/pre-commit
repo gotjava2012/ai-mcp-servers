@@ -1,0 +1,29 @@
+#!/bin/bash
+# Protect steering files and critical config from accidental changes.
+# Override with: git commit --no-verify
+
+PROTECTED_FILES=(
+  "steering/"
+  "mcp-gateway.json"
+  "mcp-launch.sh"
+  ".env.example"
+)
+
+changed=$(git diff --cached --name-only)
+blocked=()
+
+for file in $changed; do
+  for pattern in "${PROTECTED_FILES[@]}"; do
+    if [[ "$file" == $pattern* ]]; then
+      blocked+=("$file")
+    fi
+  done
+done
+
+if [ ${#blocked[@]} -gt 0 ]; then
+  echo "⚠️  Protected files staged for commit:"
+  printf "   %s\n" "${blocked[@]}"
+  echo ""
+  echo "These files are protected. To proceed, use: git commit --no-verify"
+  exit 1
+fi

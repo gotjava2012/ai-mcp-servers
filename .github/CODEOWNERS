@@ -1,0 +1,4 @@
+# Require approval for critical config
+/mcp-gateway.json       @gotjava2012
+/mcp-launch.sh          @gotjava2012
+/.env.example           @gotjava2012

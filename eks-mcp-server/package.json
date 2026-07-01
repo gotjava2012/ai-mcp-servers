@@ -1,0 +1,19 @@
+{
+  "name": "eks-mcp-server",
+  "license": "Elastic-2.0",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MCP server for AWS EKS cluster management, deployment, and migration",
+  "main": "index.js",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.24.4",
+    "@aws-sdk/client-eks": "^3.800.0",
+    "@aws-sdk/client-ec2": "^3.800.0",
+    "@aws-sdk/client-iam": "^3.800.0",
+    "@aws-sdk/client-cloudwatch-logs": "^3.800.0",
+    "@aws-sdk/client-auto-scaling": "^3.800.0",
+    "@aws-sdk/client-ecr": "^3.800.0",
+    "@kubernetes/client-node": "^1.2.0"
+  }
+}

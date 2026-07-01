@@ -1,0 +1,12 @@
+{
+  "name": "mcp-profile-agent",
+  "license": "Elastic-2.0",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Analyzes Kiro CLI sessions and builds a personalized user profile",
+  "main": "analyze.js",
+  "scripts": {
+    "analyze": "node analyze.js",
+    "dry-run": "node analyze.js --dry-run"
+  }
+}

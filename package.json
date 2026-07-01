@@ -1,0 +1,50 @@
+{
+  "name": "ai-mcp-servers",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server collection with gateway orchestrator for AI coding assistants",
+  "workspaces": [
+    "packages/sdk",
+    "packages/*",
+    "gateway"
+  ],
+  "scripts": {
+    "build": "npm run build:sdk && npm run build:servers && npm run build:gateway",
+    "build:sdk": "npm run build -w packages/sdk",
+    "build:servers": "npm run build -w packages/jira-server -w packages/git-server -w packages/dynatrace-server -w packages/veracode-server -w packages/confluence-server -w packages/postman-server -w packages/eks-server -w packages/helm-server -w packages/oracle-banner-server -w packages/servicenow-server -w packages/spring-server -w packages/xmatters-server -w packages/kafka-server",
+    "build:gateway": "npm run build -w gateway",
+    "start": "node gateway/dist/gateway.js mcp-gateway.json",
+    "test": "npm run test -w gateway",
+    "preflight": "node scripts/preflight.js",
+    "doctor": "node scripts/doctor.js",
+    "repair": "node scripts/repair-steering.js",
+    "dt:login": "node scripts/dynatrace-sso-login.js",
+    "dt:login:prod": "node scripts/dynatrace-sso-login.js --env prod",
+    "dt:login:nonprod": "node scripts/dynatrace-sso-login.js --env nonprod",
+    "catalog": "node scripts/catalog.js",
+    "add-server": "node scripts/add-server.js",
+    "demo": "node scripts/demo.js",
+    "status": "node scripts/status.js",
+    "update": "node scripts/update.js",
+    "logs": "node scripts/logs.js",
+    "completions": "node scripts/completions.js",
+    "prs": "node scripts/prs.js",
+    "standup": "node scripts/standup.js",
+    "setup": "npm install && npm run build && npm run preflight",
+    "setup:pick": "npm install && node scripts/install-pick.js",
+    "setup:tools": "bash scripts/setup-tools.sh",
+    "setup:wizard": "node scripts/setup-wizard.js",
+    "setup:macos": "node scripts/setup-macos.js",
+    "clean": "rm -rf packages/*/dist gateway/dist node_modules packages/*/node_modules gateway/node_modules",
+    "uninstall": "bash uninstall.sh"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/gotjava2012/ai-mcp-servers.git"
+  },
+  "license": "Elastic-2.0"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@mcp/oracle-banner-server",
+  "license": "Elastic-2.0",
+  "version": "3.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@mcp/sdk": "file:../sdk",
+    "oracledb": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "typescript": "^5.8.3"
+  }
+}
