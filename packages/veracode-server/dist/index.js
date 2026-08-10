@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { SlyMcpServer, z, http, keychainGet } from "@mcp/sdk";
+// Copyright 2026 gotjava2012
+// Licensed under the Elastic License 2.0 (ELv2). See LICENSE file in the project root.
+import { SlyMcpServer, z, http, keychainGet } from "@ai-mcp/sdk";
 import { createHmac } from "crypto";
 const VERACODE_BASE = "https://analysiscenter.veracode.com/api/5.0";
 const VERACODE_API_BASE = "https://api.veracode.com/appsec/v1";

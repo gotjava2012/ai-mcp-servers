@@ -10,10 +10,12 @@
     "gateway"
   ],
   "scripts": {
-    "build": "npm run build:sdk && npm run build:servers && npm run build:gateway",
+    "build": "npm run build:sdk && npm run build:local-llm && npm run build:servers && npm run build:gateway",
     "build:sdk": "npm run build -w packages/sdk",
+    "build:local-llm": "npm run build -w packages/local-llm",
     "build:servers": "npm run build -w packages/jira-server -w packages/git-server -w packages/dynatrace-server -w packages/veracode-server -w packages/confluence-server -w packages/postman-server -w packages/eks-server -w packages/helm-server -w packages/oracle-banner-server -w packages/servicenow-server -w packages/spring-server -w packages/xmatters-server -w packages/kafka-server",
     "build:gateway": "npm run build -w gateway",
+    "publish:all": "node scripts/publish.js",
     "start": "node gateway/dist/gateway.js mcp-gateway.json",
     "test": "npm run test -w gateway",
     "preflight": "node scripts/preflight.js",

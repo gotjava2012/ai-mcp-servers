@@ -1,13 +1,25 @@
 {
-  "name": "@mcp/sdk",
-  "license": "Elastic-2.0",
+  "name": "@ai-mcp/sdk",
   "version": "3.0.0",
+  "license": "Elastic-2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
@@ -16,5 +28,27 @@
   "devDependencies": {
     "typescript": "^5.8.3",
     "@types/node": "^22.15.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gotjava2012/ai-mcp-servers.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/gotjava2012/ai-mcp-servers/tree/main/packages/sdk#readme",
+  "bugs": {
+    "url": "https://github.com/gotjava2012/ai-mcp-servers/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "sdk",
+    "kiro"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

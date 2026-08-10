@@ -1,17 +1,56 @@
 {
-  "name": "@mcp/prisma-server",
-  "license": "Elastic-2.0",
+  "name": "@ai-mcp/prisma-server",
   "version": "3.0.0",
+  "license": "Elastic-2.0",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "prisma-server": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc",
-    "setup": "node dist/setup.js"
+    "clean": "rm -rf dist",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@mcp/sdk": "*"
+    "@ai-mcp/sdk": "*"
   },
   "devDependencies": {
     "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gotjava2012/ai-mcp-servers.git",
+    "directory": "packages/prisma-server"
+  },
+  "homepage": "https://github.com/gotjava2012/ai-mcp-servers/tree/main/packages/prisma-server#readme",
+  "bugs": {
+    "url": "https://github.com/gotjava2012/ai-mcp-servers/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "prisma",
+    "kiro"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

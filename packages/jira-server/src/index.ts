@@ -1,8 +1,8 @@
+#!/usr/bin/env node
 // Copyright 2026 gotjava2012
 // Licensed under the Elastic License 2.0 (ELv2). See LICENSE file in the project root.
 
-#!/usr/bin/env node
-import { SlyMcpServer, z, http, atlassianAuth } from "@mcp/sdk";
+import { SlyMcpServer, z, http, atlassianAuth } from "@ai-mcp/sdk";
 
 const JIRA_BASE_URL = process.env.JIRA_BASE_URL || "";
 

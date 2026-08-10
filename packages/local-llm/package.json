@@ -1,0 +1,51 @@
+{
+  "name": "@ai-mcp/local-llm",
+  "version": "1.0.0",
+  "license": "Elastic-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gotjava2012/ai-mcp-servers.git",
+    "directory": "packages/local-llm"
+  },
+  "homepage": "https://github.com/gotjava2012/ai-mcp-servers/tree/main/packages/local-llm#readme",
+  "bugs": {
+    "url": "https://github.com/gotjava2012/ai-mcp-servers/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "local-llm",
+    "kiro"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

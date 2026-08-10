@@ -20,7 +20,8 @@
     "test:all": "npm test && npm run test:smoke && npm run test:updater"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1"
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@ai-mcp/local-llm": "*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

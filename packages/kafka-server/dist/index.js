@@ -1,4 +1,6 @@
-import { SlyMcpServer, z, http } from "@mcp/sdk";
+// Copyright 2026 gotjava2012
+// Licensed under the Elastic License 2.0 (ELv2). See LICENSE file in the project root.
+import { SlyMcpServer, z, http } from "@ai-mcp/sdk";
 /**
  * Kafka MCP Server — Confluent Cloud topic management, consumer groups, and message search.
  *

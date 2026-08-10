@@ -1,7 +1,6 @@
+#!/usr/bin/env node
 // Copyright 2026 gotjava2012
 // Licensed under the Elastic License 2.0 (ELv2). See LICENSE file in the project root.
-
-#!/usr/bin/env node
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -31,6 +30,13 @@ process.on("uncaughtException", (err) => {
 
 // Security guardrails
 import { guardrailPreHooks, validateProcessBinding } from "./guardrails.js";
+import { createTokenRouter, type TokenRouter, compress, createOllamaClient, type OllamaClient,
+  generateCommitMessage, generatePrDescription, summarizeDiff, generateChangelog,
+  generateCodeComments, explainCode, suggestVariableNames,
+  generateTestScaffold, generateTestCases, preReviewSummary, identifyTodos,
+  summarizeLogs, summarizeSearchResults, summarizeApiResponse,
+  generateIssueDescription, categorizeIssues
+} from "@ai-mcp/local-llm";
 validateProcessBinding();
 try {
   execSync(`"${repoDir}/preflight.sh"`, { stdio: "pipe", timeout: 30000 });
@@ -217,6 +223,19 @@ const preHooks: PreHook[] = [
 ];
 
 const postHooks: PostHook[] = [
+  // Rule-based compression: strip noise from large responses (fast, no LLM needed)
+  (tool, _args, result) => {
+    if (result?.isError || !result?.content?.[0]?.text) return result;
+    const text = result.content[0].text;
+    if (text.length < 2000) return result; // too small to bother
+    const compressed = compress(text, tool);
+    if (compressed.savedPercent < 10) return result; // not worth it
+    return {
+      ...result,
+      content: [{ type: "text", text: compressed.compressed }],
+    };
+  },
+
   // Cache read-only responses
   (tool, args, result) => {
     const cacheable = ["jira_get_issue", "list_entities", "get_entity", "gh_repo_info",
@@ -559,6 +578,205 @@ async function main() {
 
   process.stderr.write(`[gateway] Total tools: ${allTools.length}\n`);
 
+  // --- Token Router: Local LLM for response compression ---
+  const tokenRouter = createTokenRouter({
+    enabled: process.env.LOCAL_LLM_ENABLED !== "false",
+    ollama: {
+      baseUrl: process.env.OLLAMA_URL || "http://localhost:11434",
+      model: process.env.OLLAMA_MODEL || "qwen3:8b",
+      timeoutMs: parseInt(process.env.LOCAL_LLM_TIMEOUT_MS || "15000"),
+    },
+    minResponseSize: parseInt(process.env.LOCAL_LLM_MIN_SIZE || "2000"),
+    verbose: process.env.LOCAL_LLM_VERBOSE === "true",
+  });
+  await tokenRouter.init();
+
+  // --- Local-Only Tools: handled by Ollama, never reach expensive LLM ---
+  const localOllama = createOllamaClient({
+    baseUrl: process.env.OLLAMA_URL || "http://localhost:11434",
+    model: process.env.OLLAMA_MODEL || "qwen3:8b",
+    timeoutMs: parseInt(process.env.LOCAL_LLM_TIMEOUT_MS || "30000"),
+  });
+  const ollamaAvailable = await localOllama.isAvailable();
+
+  interface LocalToolDef {
+    name: string;
+    description: string;
+    inputSchema: any;
+    handler: (args: Record<string, unknown>) => Promise<any>;
+  }
+
+  const localTools: LocalToolDef[] = [
+    {
+      name: "generate_commit_msg",
+      description: "[local-llm] Generate a conventional commit message from a git diff. Runs locally via Ollama — free, no tokens charged.",
+      inputSchema: { type: "object", properties: { diff: { type: "string", description: "Git diff output" } }, required: ["diff"] },
+      handler: async (args) => {
+        const r = await generateCommitMessage(localOllama, args.diff as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "generate_pr_description",
+      description: "[local-llm] Generate a PR description from commits and optional diff. Runs locally — free.",
+      inputSchema: { type: "object", properties: { commits: { type: "string", description: "Git log output" }, diff: { type: "string", description: "Optional: PR diff" }, branch: { type: "string", description: "Branch name" } }, required: ["commits"] },
+      handler: async (args) => {
+        const r = await generatePrDescription(localOllama, { commits: args.commits as string, diff: args.diff as string, branch: args.branch as string });
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "summarize_diff",
+      description: "[local-llm] Summarize a code diff — files changed, key additions/removals, risks. Runs locally — free.",
+      inputSchema: { type: "object", properties: { diff: { type: "string", description: "Git diff or PR diff" } }, required: ["diff"] },
+      handler: async (args) => {
+        const r = await summarizeDiff(localOllama, args.diff as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "generate_changelog",
+      description: "[local-llm] Generate a CHANGELOG entry from git commits. Runs locally — free.",
+      inputSchema: { type: "object", properties: { commits: { type: "string", description: "Git log output" }, version: { type: "string", description: "Version number (optional)" } }, required: ["commits"] },
+      handler: async (args) => {
+        const r = await generateChangelog(localOllama, args.commits as string, args.version as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "generate_code_comments",
+      description: "[local-llm] Add JSDoc/docstring comments to code. Runs locally — free.",
+      inputSchema: { type: "object", properties: { code: { type: "string", description: "Source code" }, language: { type: "string", description: "Language (default: typescript)" } }, required: ["code"] },
+      handler: async (args) => {
+        const r = await generateCodeComments(localOllama, args.code as string, args.language as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "explain_code",
+      description: "[local-llm] Explain what code does in plain language. Runs locally — free.",
+      inputSchema: { type: "object", properties: { code: { type: "string", description: "Source code to explain" } }, required: ["code"] },
+      handler: async (args) => {
+        const r = await explainCode(localOllama, args.code as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "suggest_names",
+      description: "[local-llm] Suggest better variable/function names. Runs locally — free.",
+      inputSchema: { type: "object", properties: { code: { type: "string", description: "Code with poorly-named identifiers" } }, required: ["code"] },
+      handler: async (args) => {
+        const r = await suggestVariableNames(localOllama, args.code as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "generate_test_scaffold",
+      description: "[local-llm] Generate test scaffolding (describe/it blocks) for code. Runs locally — free.",
+      inputSchema: { type: "object", properties: { code: { type: "string", description: "Source code to test" }, framework: { type: "string", description: "Test framework (default: jest)" }, language: { type: "string", description: "Language (default: typescript)" } }, required: ["code"] },
+      handler: async (args) => {
+        const r = await generateTestScaffold(localOllama, { code: args.code as string, framework: args.framework as string, language: args.language as string });
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "generate_test_cases",
+      description: "[local-llm] List test cases (happy path, edge, error) for a function. Runs locally — free.",
+      inputSchema: { type: "object", properties: { function_signature: { type: "string", description: "Function signature or code" } }, required: ["function_signature"] },
+      handler: async (args) => {
+        const r = await generateTestCases(localOllama, args.function_signature as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "pre_review",
+      description: "[local-llm] Pre-review a diff — summarize changes, flag risks, suggest reviewer questions. Runs locally — free.",
+      inputSchema: { type: "object", properties: { diff: { type: "string", description: "Code diff to review" } }, required: ["diff"] },
+      handler: async (args) => {
+        const r = await preReviewSummary(localOllama, args.diff as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "find_todos",
+      description: "[local-llm] Find TODOs, FIXMEs, and tech debt in code. Runs locally — free.",
+      inputSchema: { type: "object", properties: { code: { type: "string", description: "Source code to scan" } }, required: ["code"] },
+      handler: async (args) => {
+        const r = await identifyTodos(localOllama, args.code as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "summarize_logs",
+      description: "[local-llm] Summarize logs — extract errors, patterns, key events. Runs locally — free.",
+      inputSchema: { type: "object", properties: { logs: { type: "string", description: "Log output" } }, required: ["logs"] },
+      handler: async (args) => {
+        const r = await summarizeLogs(localOllama, args.logs as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "summarize_results",
+      description: "[local-llm] Compress search/API results — keep IDs and key data, remove noise. Runs locally — free.",
+      inputSchema: { type: "object", properties: { results: { type: "string", description: "Search or API results to summarize" }, query: { type: "string", description: "Original query (optional)" } }, required: ["results"] },
+      handler: async (args) => {
+        const r = await summarizeSearchResults(localOllama, args.results as string, args.query as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "generate_issue",
+      description: "[local-llm] Generate a Jira issue description with acceptance criteria. Runs locally — free.",
+      inputSchema: { type: "object", properties: { title: { type: "string", description: "Issue title" }, context: { type: "string", description: "Optional context" }, type: { type: "string", description: "Issue type: story, bug, task (default: story)" } }, required: ["title"] },
+      handler: async (args) => {
+        const r = await generateIssueDescription(localOllama, { title: args.title as string, context: args.context as string, type: args.type as string });
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "categorize_issues",
+      description: "[local-llm] Categorize and prioritize a list of issues. Runs locally — free.",
+      inputSchema: { type: "object", properties: { issues: { type: "string", description: "List of issues/tickets" } }, required: ["issues"] },
+      handler: async (args) => {
+        const r = await categorizeIssues(localOllama, args.issues as string);
+        return { content: [{ type: "text", text: r.content }] };
+      },
+    },
+    {
+      name: "token_stats",
+      description: "[local-llm] Show token savings statistics for this gateway session.",
+      inputSchema: { type: "object", properties: {} },
+      handler: async () => {
+        const s = tokenRouter.getStats();
+        const text = `## Token Savings Stats\n\n` +
+          `- Total tool calls: ${s.totalCalls}\n` +
+          `- Responses compressed locally: ${s.localHandled}\n` +
+          `- Estimated tokens saved: ~${s.tokensSaved}\n` +
+          `- Local LLM errors: ${s.localErrors}\n` +
+          `- Avg local latency: ${s.avgLocalLatencyMs}ms\n` +
+          `- Ollama status: ${ollamaAvailable ? "✅ connected" : "❌ unavailable"}\n` +
+          `- Model: ${localOllama.config.model}`;
+        return { content: [{ type: "text", text }] };
+      },
+    },
+  ];
+
+  // Register local tools (only if Ollama is available)
+  const localToolMap = new Map<string, LocalToolDef>();
+  if (ollamaAvailable) {
+    for (const lt of localTools) {
+      localToolMap.set(lt.name, lt);
+      allTools.push({ name: lt.name, description: lt.description, inputSchema: lt.inputSchema });
+    }
+    process.stderr.write(`[gateway] Registered ${localTools.length} local-only tools (Ollama: ${localOllama.config.model})\n`);
+  } else {
+    // Register only token_stats so user can see Ollama is down
+    const statsOnly = localTools.find(t => t.name === "token_stats")!;
+    localToolMap.set(statsOnly.name, statsOnly);
+    allTools.push({ name: statsOnly.name, description: statsOnly.description, inputSchema: statsOnly.inputSchema });
+    process.stderr.write(`[gateway] Ollama unavailable — local-only tools disabled (only token_stats registered)\n`);
+  }
+
   // Create the gateway server
   const server = new Server(
     { name: "mcp-gateway", version: "1.0.0" },
@@ -579,6 +797,19 @@ async function main() {
     const start = Date.now();
 
     if (!route) {
+      // Check if it's a local-only tool (handled by Ollama directly)
+      const localTool = localToolMap.get(toolName);
+      if (localTool) {
+        try {
+          const result = await localTool.handler(args || {});
+          writeAuditLog({ tool: toolName, server: "local-llm", args, status: "success", durationMs: Date.now() - start });
+          return result;
+        } catch (err: any) {
+          writeAuditLog({ tool: toolName, server: "local-llm", args, status: "error", error: err.message, durationMs: Date.now() - start });
+          return { content: [{ type: "text", text: `Local LLM error: ${err.message}. Is Ollama running? (ollama serve)` }], isError: true };
+        }
+      }
+
       writeAuditLog({ tool: toolName, server: "unknown", args, status: "error", error: `Unknown tool: ${toolName}`, durationMs: Date.now() - start });
       return {
         content: [{ type: "text", text: `Unknown tool: ${toolName}. Run "npm run catalog" to see all available tools.` }],
@@ -656,8 +887,10 @@ async function main() {
       const result = await callWithRetry(route, args);
       recordSuccess(route.child.circuit);
       const processed = runPostHooks(route.originalName, args || {}, result);
-      writeAuditLog({ tool: toolName, server: serverName, args, status: processed.isError ? "error" : "success", durationMs: Date.now() - start });
-      return processed;
+      // Token-saving: compress large responses via local LLM before returning to expensive model
+      const compressed = await tokenRouter.processResponse(route.originalName, processed);
+      writeAuditLog({ tool: toolName, server: serverName, args, status: compressed.isError ? "error" : "success", durationMs: Date.now() - start });
+      return compressed;
     } catch (err: any) {
       recordFailure(route.child.circuit);
       process.stderr.write(`[gateway] callTool error on ${route.child.config.name}: ${err.message}\n`);
@@ -713,6 +946,15 @@ async function main() {
   // Graceful shutdown
   const shutdown = async (signal: string) => {
     process.stderr.write(`[gateway] ${signal} received — shutting down gracefully\n`);
+    // Log token savings stats
+    if (tokenRouter.isAvailable()) {
+      const s = tokenRouter.getStats();
+      process.stderr.write(
+        `[token-router] Session stats: ${s.localHandled}/${s.totalCalls} responses compressed locally, ` +
+        `~${Math.round(s.tokensSaved / 4)} tokens saved, ${s.localErrors} errors, ` +
+        `avg ${s.avgLocalLatencyMs}ms local latency\n`
+      );
+    }
     for (const child of children) {
       try { await child.client?.close(); } catch {}
     }

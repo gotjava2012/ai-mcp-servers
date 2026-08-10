@@ -1,19 +1,58 @@
 {
-  "name": "@mcp/oracle-banner-server",
-  "license": "Elastic-2.0",
+  "name": "@ai-mcp/oracle-banner-server",
   "version": "3.0.0",
+  "license": "Elastic-2.0",
   "type": "module",
   "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "oracle-banner-server": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js"
+    "clean": "rm -rf dist",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@mcp/sdk": "file:../sdk",
+    "@ai-mcp/sdk": "*",
     "oracledb": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",
     "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gotjava2012/ai-mcp-servers.git",
+    "directory": "packages/oracle-banner-server"
+  },
+  "homepage": "https://github.com/gotjava2012/ai-mcp-servers/tree/main/packages/oracle-banner-server#readme",
+  "bugs": {
+    "url": "https://github.com/gotjava2012/ai-mcp-servers/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "oracle-banner",
+    "kiro"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

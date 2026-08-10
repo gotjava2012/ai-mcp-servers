@@ -1,10 +1,57 @@
 {
-  "name": "@mcp/dynatrace-server",
-  "license": "Elastic-2.0",
+  "name": "@ai-mcp/dynatrace-server",
   "version": "3.0.0",
+  "license": "Elastic-2.0",
   "type": "module",
   "main": "./dist/index.js",
-  "scripts": { "build": "tsc", "start": "node dist/index.js" },
-  "dependencies": { "@mcp/sdk": "file:../sdk" },
-  "devDependencies": { "typescript": "^5.8.3", "@types/node": "^22.15.3" }
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "dynatrace-server": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@ai-mcp/sdk": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "@types/node": "^22.15.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gotjava2012/ai-mcp-servers.git",
+    "directory": "packages/dynatrace-server"
+  },
+  "homepage": "https://github.com/gotjava2012/ai-mcp-servers/tree/main/packages/dynatrace-server#readme",
+  "bugs": {
+    "url": "https://github.com/gotjava2012/ai-mcp-servers/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "dynatrace",
+    "kiro"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

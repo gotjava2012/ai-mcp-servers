@@ -17,6 +17,7 @@ A collection of [Model Context Protocol (MCP)](https://modelcontextprotocol.io/)
 | | ↳ Retry with Backoff | 2 retries at 1s → 2s for timeouts, 503s, 429s |
 | | ↳ Audit Logging | All tool calls logged with timestamp and caller |
 | | ↳ Middleware Pipeline | Pre/post hooks for validation, context injection, caching, redaction |
+| | ↳ Token Router | Compresses large responses via local Ollama before returning to expensive LLM |
 | **Servers** | 13 MCP servers | All stdio transport, all in `packages/*/dist/` |
 | | Jira | Issues, search (JQL), transitions, comments, bulk create |
 | | Git / GitHub | Local git ops + GitHub API (PRs, actions, code search) |
@@ -89,6 +90,9 @@ Every `callTool` traverses this pipeline in `gateway/src/gateway.ts`. Each numbe
     ├─ Jira link injection (appends clickable URL)                 │
     └─ Secret redaction (strips passwords/tokens/keys)             │
          │                                                         │
+ ⑧½ Token Router (local LLM)                                       │
+    └─ If response > 2KB & summarizable → compress via Ollama      │
+         │                                                         │
  ⑨ recordSuccess() (resets circuit breaker)                        │
          │                                                         │
  ⑩ Audit log (tool, server, sanitized args, status, duration)      │
@@ -131,6 +135,78 @@ sequenceDiagram
 
 Servers marked `"lazy": true` in `mcp-gateway.json` register tool stubs without spawning a process. The actual server starts on first tool call (step ②). This keeps gateway startup fast — only frequently-used servers start eagerly.
 
+### Token-Saving Layer (Local LLM)
+
+The gateway includes an **Ollama-powered token router** that reduces expensive LLM token usage by handling "grunt work" locally. This sits between the post-hooks and the final response — large tool outputs get summarized by a fast local model before being sent back to the expensive LLM (Kiro).
+
+**How it works:**
+
+```
+Tool Response (e.g. 15,000 char Jira search) 
+    │
+    ▼
+┌─────────────────────────────────────┐
+│  Classifier                         │
+│  • Is response > 2KB?              │
+│  • Is it from a summarizable tool? │
+│  • Is it an error? (never touch)   │
+└──────────────┬──────────────────────┘
+               │
+    ┌──────────┴──────────┐
+    │                     │
+    ▼                     ▼
+ PASSTHROUGH          SUMMARIZE
+ (small/errors/       (local Ollama)
+  write results)       │
+    │                  ▼
+    │          ┌─────────────────┐
+    │          │ qwen3:8b / gemma4│
+    │          │ ~2-5s locally    │
+    │          └────────┬────────┘
+    │                   │
+    ▼                   ▼
+┌────────────────────────────────────┐
+│  Response to expensive LLM (Kiro)  │
+│  Original: 15,000 chars            │
+│  Compressed: ~2,000 chars          │
+│  Tokens saved: ~3,250              │
+└────────────────────────────────────┘
+```
+
+**What goes to the local LLM (grunt work):**
+- Summarizing large search results (Jira, Confluence, ServiceNow, GitHub)
+- Compressing verbose log output (pod logs, git diff, audit events)
+- Condensing list responses (deployments, entities, findings)
+
+**What stays with the expensive LLM (Kiro):**
+- Error responses (need reasoning to diagnose)
+- Small responses (< 2KB — not worth the latency)
+- Write operation results (exact confirmation needed)
+- Multi-step planning and code generation
+
+**Configuration** (`.env` or environment variables):
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `LOCAL_LLM_ENABLED` | `true` | Master switch — set `false` to disable |
+| `OLLAMA_URL` | `http://localhost:11434` | Ollama server URL |
+| `OLLAMA_MODEL` | `qwen3:8b` | Model for local inference |
+| `LOCAL_LLM_TIMEOUT_MS` | `15000` | Abort local call after this |
+| `LOCAL_LLM_MIN_SIZE` | `2000` | Skip summarization below this size |
+| `LOCAL_LLM_VERBOSE` | `false` | Log per-call savings to stderr |
+
+**Prerequisites:**
+1. Install [Ollama](https://ollama.com)
+2. Pull a model: `ollama pull qwen3:8b` (5.2 GB, fast inference)
+3. Start Ollama: `ollama serve` (or it auto-starts on macOS)
+
+**Graceful degradation:** If Ollama isn't running, all responses pass through unchanged — zero impact on functionality.
+
+**Session stats** are logged on gateway shutdown showing total tokens saved:
+```
+[token-router] Session stats: 47/120 responses compressed locally, ~12,400 tokens saved, 0 errors, avg 2100ms local latency
+```
+
 ## Project Structure
 
 ```
@@ -155,6 +231,7 @@ ai-mcp-servers/
 │   ├── kafka-server/
 │   ├── xmatters-server/
 │   ├── skills/                 # Matt Pocock engineering skills (TDD, triage, architecture)
+│   ├── local-llm/             # Ollama token-saving router (summarizes before expensive LLM)
 │   ├── codebase-memory-mcp/    # Knowledge graph code indexer (Go/C++)
 │   └── skillspector/           # NVIDIA security scanner for AI skills (Python)
 ├── profile-agent/              # Background: learns user preferences from sessions

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { SlyMcpServer, z, http, keychainGet } from "@mcp/sdk";
+// Copyright 2026 gotjava2012
+// Licensed under the Elastic License 2.0 (ELv2). See LICENSE file in the project root.
+import { SlyMcpServer, z, http, keychainGet } from "@ai-mcp/sdk";
 const BASE = process.env.XMATTERS_BASE_URL || "";
 class XmattersServer extends SlyMcpServer {
     constructor() {
