@@ -6987,7 +6987,7 @@
         "UNLEASH_URL": "https://the-career-caddy.com/unleash/api",
         "UNLEASH_ADMIN_TOKEN": "*:*.FT7dAXpyt1yslhlG3c7GpBB1rA1iiaHyIonyraxcSN8",
         "UNLEASH_PROJECT": "default",
-        "UNLEASH_ENVIRONMENT": "development"
+        "UNLEASH_ENVIRONMENT": "production"
       },
       "toolPrefix": "unleash",
       "lazy": true
