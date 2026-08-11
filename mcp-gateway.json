@@ -2288,7 +2288,7 @@
                 "description": "Base URL variable, e.g. {{base_url}}"
               },
               "auth": {
-                "description": "OAuth2 client_credentials config — generates pre-request script",
+                "description": "OAuth2 client_credentials config \u2014 generates pre-request script",
                 "type": "object",
                 "properties": {
                   "token_url": {
@@ -2376,7 +2376,7 @@
                       "type": "string"
                     },
                     "is_list": {
-                      "description": "True if GET returns a list — adds item consistency checks",
+                      "description": "True if GET returns a list \u2014 adds item consistency checks",
                       "type": "boolean"
                     },
                     "paginated": {
@@ -2568,7 +2568,7 @@
                 "type": "string"
               },
               "body": {
-                "description": "Request body — used to generate echo-back assertions for POST/PUT"
+                "description": "Request body \u2014 used to generate echo-back assertions for POST/PUT"
               },
               "is_list": {
                 "type": "boolean"
@@ -4328,7 +4328,7 @@
               },
               "profile": {
                 "type": "string",
-                "description": "e.g. dev, prod — creates application-{profile}.properties"
+                "description": "e.g. dev, prod \u2014 creates application-{profile}.properties"
               },
               "properties": {
                 "type": "object",
@@ -4813,7 +4813,7 @@
         },
         {
           "name": "helm_uninstall",
-          "description": "Uninstall a Helm release. Use with caution — this deletes resources.",
+          "description": "Uninstall a Helm release. Use with caution \u2014 this deletes resources.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -5741,7 +5741,7 @@
         },
         {
           "name": "get_task_from_url",
-          "description": "Get task details from an Octopus Deploy task URL. Returns full task details including execution logs and state.\n\nThis tool is a URL-to-ID resolver that returns the **same body** as the `octopus://spaces/{spaceName}/tasks/{taskId}/details` resource — no need to dereference the URI afterward. If you only need lightweight metadata for polling (state, timing, completion flags) use the smaller `octopus://spaces/{spaceName}/tasks/{taskId}` resource instead.\n\nAccepts task URLs like:\nhttps://your-octopus.com/app#/Spaces-1/tasks/ServerTasks-456\n\nKey features:\n- Returns full task details including execution logs\n- Handles space ID to space name resolution automatically\n- Validates task ID format\n\nFor deployment URLs:\nIf you have a deployment URL, use this workflow:\n1. Call get_deployment_from_url with the deployment URL\n2. Use the returned taskResourceUri (structured tree) or call grep_task_log with the returned taskId to search the raw log\n\nTasks represent background operations in Octopus Deploy, such as deployments, health checks, and system maintenance. Each task has a unique ID and can be monitored for status and progress.",
+          "description": "Get task details from an Octopus Deploy task URL. Returns full task details including execution logs and state.\n\nThis tool is a URL-to-ID resolver that returns the **same body** as the `octopus://spaces/{spaceName}/tasks/{taskId}/details` resource \u2014 no need to dereference the URI afterward. If you only need lightweight metadata for polling (state, timing, completion flags) use the smaller `octopus://spaces/{spaceName}/tasks/{taskId}` resource instead.\n\nAccepts task URLs like:\nhttps://your-octopus.com/app#/Spaces-1/tasks/ServerTasks-456\n\nKey features:\n- Returns full task details including execution logs\n- Handles space ID to space name resolution automatically\n- Validates task ID format\n\nFor deployment URLs:\nIf you have a deployment URL, use this workflow:\n1. Call get_deployment_from_url with the deployment URL\n2. Use the returned taskResourceUri (structured tree) or call grep_task_log with the returned taskId to search the raw log\n\nTasks represent background operations in Octopus Deploy, such as deployments, health checks, and system maintenance. Each task has a unique ID and can be monitored for status and progress.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -5759,7 +5759,7 @@
         },
         {
           "name": "get_deployment_from_url",
-          "description": "Get deployment details from an Octopus Deploy deployment URL. Returns comprehensive deployment information including the task ID needed to view execution logs.\n\nAccepts deployment URLs like:\nhttps://your-octopus.com/app#/Spaces-1/projects/my-app/deployments/releases/1.0.0/deployments/Deployments-123\n\nReturns:\n- Full deployment details (environment, release, project, created time)\n- taskIdForLogs: the ServerTasks- ID for this deployment\n- taskResourceUri: octopus:// URI for the structured activity tree (resources/read or read_resource)\n- grepTaskLogHint: pre-filled arguments for the grep_task_log tool — call it with a pattern to search the raw log without fetching the whole thing\n- Public URL for web portal access\n\nRecommended workflow for investigating deployment issues:\n1. Call get_deployment_from_url with the deployment URL\n2. Review deployment context (environment, release version, etc.)\n3a. Fetch the taskResourceUri for the structured activity tree (step timings, embedded log entries by category), OR\n3b. Call grep_task_log with the taskId to search the raw log for a specific error / pattern\n\nHandles space ID to space name resolution automatically.",
+          "description": "Get deployment details from an Octopus Deploy deployment URL. Returns comprehensive deployment information including the task ID needed to view execution logs.\n\nAccepts deployment URLs like:\nhttps://your-octopus.com/app#/Spaces-1/projects/my-app/deployments/releases/1.0.0/deployments/Deployments-123\n\nReturns:\n- Full deployment details (environment, release, project, created time)\n- taskIdForLogs: the ServerTasks- ID for this deployment\n- taskResourceUri: octopus:// URI for the structured activity tree (resources/read or read_resource)\n- grepTaskLogHint: pre-filled arguments for the grep_task_log tool \u2014 call it with a pattern to search the raw log without fetching the whole thing\n- Public URL for web portal access\n\nRecommended workflow for investigating deployment issues:\n1. Call get_deployment_from_url with the deployment URL\n2. Review deployment context (environment, release version, etc.)\n3a. Fetch the taskResourceUri for the structured activity tree (step timings, embedded log entries by category), OR\n3b. Call grep_task_log with the taskId to search the raw log for a specific error / pattern\n\nHandles space ID to space name resolution automatically.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -5777,7 +5777,7 @@
         },
         {
           "name": "find_releases",
-          "description": "Find releases in an Octopus Deploy space.\n\n  Three modes, picked by which arguments are supplied:\n  - releaseId  → fetch the summary for that release.\n  - projectId  → list releases for that project (optionally filtered by searchByVersion).\n  - neither    → list releases across the space.\n\n  Each summary includes a resourceUri for fetching the full release body\n  (release notes, packages, build information, custom fields).",
+          "description": "Find releases in an Octopus Deploy space.\n\n  Three modes, picked by which arguments are supplied:\n  - releaseId  \u2192 fetch the summary for that release.\n  - projectId  \u2192 list releases for that project (optionally filtered by searchByVersion).\n  - neither    \u2192 list releases across the space.\n\n  Each summary includes a resourceUri for fetching the full release body\n  (release notes, packages, build information, custom fields).",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -5815,7 +5815,7 @@
         },
         {
           "name": "find_runbooks",
-          "description": "Find runbooks in an Octopus Deploy project.\n\nTwo project kinds are supported:\n- DB-backed projects: address runbooks by 'runbookId' (e.g. 'Runbooks-123'). The summary includes 'publishedRunbookSnapshotId', which run_runbook uses by default.\n- Config-as-Code (CaC) projects: pass 'gitRef' (branch name like 'main', tag, or commit SHA). Address a single runbook by 'runbookSlug'. The summary includes 'gitRef' instead of 'publishedRunbookSnapshotId'; run_runbook needs the same gitRef.\n\nModes:\n- runbookId             → fetch a single DB runbook.\n- runbookSlug + gitRef  → fetch a single CaC runbook.\n- gitRef alone          → list CaC runbooks at that ref.\n- neither               → list DB runbooks in the project (optionally filtered by partialName).\n\nEach summary includes multiTenancyMode and environmentScope so callers can determine which environments and tenants are valid targets before invoking run_runbook.",
+          "description": "Find runbooks in an Octopus Deploy project.\n\nTwo project kinds are supported:\n- DB-backed projects: address runbooks by 'runbookId' (e.g. 'Runbooks-123'). The summary includes 'publishedRunbookSnapshotId', which run_runbook uses by default.\n- Config-as-Code (CaC) projects: pass 'gitRef' (branch name like 'main', tag, or commit SHA). Address a single runbook by 'runbookSlug'. The summary includes 'gitRef' instead of 'publishedRunbookSnapshotId'; run_runbook needs the same gitRef.\n\nModes:\n- runbookId             \u2192 fetch a single DB runbook.\n- runbookSlug + gitRef  \u2192 fetch a single CaC runbook.\n- gitRef alone          \u2192 list CaC runbooks at that ref.\n- neither               \u2192 list DB runbooks in the project (optionally filtered by partialName).\n\nEach summary includes multiTenancyMode and environmentScope so callers can determine which environments and tenants are valid targets before invoking run_runbook.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -6141,7 +6141,7 @@
         },
         {
           "name": "find_interruptions",
-          "description": "Find interruptions (manual interventions, guided failures, deployment approvals) in an Octopus Deploy space.\n\nInterruptions are the Octopus surface equivalent to pending approvals: a deployment or runbook run pauses and waits for a human to take action. Use this tool to enumerate them or to look up a single one.\n\nModes (picked by which arguments you supply):\n- interruptionId  → fetch the slim summary for that interruption.\n- assignedToMe    → list interruptions the authenticated user can act on; resolves /users/me (cached per session).\n- regarding       → list interruptions related to a specific entity (ServerTasks-…, Deployments-…). Native server-side filter.\n- (none)          → list all interruptions, optionally filtered by pendingOnly (default: true) and skip/take.\n\nEach summary includes:\n- resourceUri      → octopus://spaces/{spaceName}/interruptions/{id} for the FULL body (form definition with Markdown instructions, button options, control types, and any already-submitted values). Dereference this when the user asks for details about a specific interruption.\n- taskResourceUri  → octopus://spaces/{spaceName}/tasks/{taskId} for the surrounding deployment/runbook task.\n- publicUrl        → Octopus portal deep link to take action.\n- formElementNames → just the field names (e.g. Instructions, Notes, Result). Field values are NOT in the slim summary; fetch resourceUri for those.",
+          "description": "Find interruptions (manual interventions, guided failures, deployment approvals) in an Octopus Deploy space.\n\nInterruptions are the Octopus surface equivalent to pending approvals: a deployment or runbook run pauses and waits for a human to take action. Use this tool to enumerate them or to look up a single one.\n\nModes (picked by which arguments you supply):\n- interruptionId  \u2192 fetch the slim summary for that interruption.\n- assignedToMe    \u2192 list interruptions the authenticated user can act on; resolves /users/me (cached per session).\n- regarding       \u2192 list interruptions related to a specific entity (ServerTasks-\u2026, Deployments-\u2026). Native server-side filter.\n- (none)          \u2192 list all interruptions, optionally filtered by pendingOnly (default: true) and skip/take.\n\nEach summary includes:\n- resourceUri      \u2192 octopus://spaces/{spaceName}/interruptions/{id} for the FULL body (form definition with Markdown instructions, button options, control types, and any already-submitted values). Dereference this when the user asks for details about a specific interruption.\n- taskResourceUri  \u2192 octopus://spaces/{spaceName}/tasks/{taskId} for the surrounding deployment/runbook task.\n- publicUrl        \u2192 Octopus portal deep link to take action.\n- formElementNames \u2192 just the field names (e.g. Instructions, Notes, Result). Field values are NOT in the slim summary; fetch resourceUri for those.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -6184,7 +6184,7 @@
         },
         {
           "name": "find_events",
-          "description": "Search the Octopus Deploy audit log (also called the Events log) — every meaningful action recorded against a space: deployments, release creations, modifications, user logins, machine registrations, variable edits, tenant changes, and so on.\n\n**Modes** (the `mode` arg):\n- `search` (default) — query the audit log. Requires `spaceName`. Supports rich filtering by user, project, environment, tenant, document type, date range, category, group, and agent.\n- `listCategories` — enumerate every event category (e.g. `DeploymentSucceeded`).\n- `listGroups` — enumerate event groups (e.g. `Created`, `Modified`, `Deleted`, `Deployment`). Each group lists the categories inside it.\n- `listAgents` — enumerate user-agent strings recorded by the audit subsystem.\n- `listDocumentTypes` — enumerate entity-prefix metadata (`Projects-`, `Releases-`, ...).\n\n**Search modes** (within `mode='search'`, picked by argument shape):\n- `eventId` → fetch that single event. Mutually exclusive with list and pagination filters; `excludeDifference` is still honoured.\n- otherwise → list events matching the filters, paginated.\n\n**Performance tip:** the per-event `ChangeDetails` field (the before/after diff for Modified events) is by far the heaviest payload field. Pass `excludeDifference: true` whenever scanning many events; fetch a single event without the flag when you need the diff.\n\n**Filter semantics:**\n- `regarding` — AND semantics: event must reference EVERY listed document ID.\n- `regardingAny` — OR semantics: event must reference ANY listed document ID.\n- All other multi-value filters (users, projects, environments, tenants, eventCategories, eventGroups, ...) are OR semantics within the field.\n- `from` (inclusive) and `to` (exclusive) accept ISO 8601 datetimes.\n\n**Permissions:** requires `EventView` on the calling user's space scope. The server filters results further based on per-document permissions.",
+          "description": "Search the Octopus Deploy audit log (also called the Events log) \u2014 every meaningful action recorded against a space: deployments, release creations, modifications, user logins, machine registrations, variable edits, tenant changes, and so on.\n\n**Modes** (the `mode` arg):\n- `search` (default) \u2014 query the audit log. Requires `spaceName`. Supports rich filtering by user, project, environment, tenant, document type, date range, category, group, and agent.\n- `listCategories` \u2014 enumerate every event category (e.g. `DeploymentSucceeded`).\n- `listGroups` \u2014 enumerate event groups (e.g. `Created`, `Modified`, `Deleted`, `Deployment`). Each group lists the categories inside it.\n- `listAgents` \u2014 enumerate user-agent strings recorded by the audit subsystem.\n- `listDocumentTypes` \u2014 enumerate entity-prefix metadata (`Projects-`, `Releases-`, ...).\n\n**Search modes** (within `mode='search'`, picked by argument shape):\n- `eventId` \u2192 fetch that single event. Mutually exclusive with list and pagination filters; `excludeDifference` is still honoured.\n- otherwise \u2192 list events matching the filters, paginated.\n\n**Performance tip:** the per-event `ChangeDetails` field (the before/after diff for Modified events) is by far the heaviest payload field. Pass `excludeDifference: true` whenever scanning many events; fetch a single event without the flag when you need the diff.\n\n**Filter semantics:**\n- `regarding` \u2014 AND semantics: event must reference EVERY listed document ID.\n- `regardingAny` \u2014 OR semantics: event must reference ANY listed document ID.\n- All other multi-value filters (users, projects, environments, tenants, eventCategories, eventGroups, ...) are OR semantics within the field.\n- `from` (inclusive) and `to` (exclusive) accept ISO 8601 datetimes.\n\n**Permissions:** requires `EventView` on the calling user's space scope. The server filters results further based on per-document permissions.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -6305,7 +6305,7 @@
               },
               "excludeDifference": {
                 "type": "boolean",
-                "description": "Set true to omit the ChangeDetails field (the before/after diff). ChangeDetails is by far the heaviest field per event — recommended for any scan of more than a few events."
+                "description": "Set true to omit the ChangeDetails field (the before/after diff). ChangeDetails is by far the heaviest field per event \u2014 recommended for any scan of more than a few events."
               },
               "skip": {
                 "type": "number",
@@ -6322,7 +6322,7 @@
         },
         {
           "name": "find_feature_toggles",
-          "description": "List customer feature toggles in an Octopus Deploy project.\n\nEach summary includes per-environment state (isEnabled, rolloutPercentage, clientRolloutPercentage) so \"where is X turned on\" is answerable from the list response. Heavy fields (description, tenant lists, segments, minimum versions) live in the resource body.\n\nDereference the returned resourceUri (octopus://spaces/{spaceName}/projects/{projectId}/featuretoggles/{slug}) for the full toggle body.\n\nUse update_feature_toggle to flip an environment on/off or change rollout percentages on an existing toggle. This MCP server does not expose toggle creation, deletion, renaming, or rollout-group management — direct customers to the Octopus UI for those.",
+          "description": "List customer feature toggles in an Octopus Deploy project.\n\nEach summary includes per-environment state (isEnabled, rolloutPercentage, clientRolloutPercentage) so \"where is X turned on\" is answerable from the list response. Heavy fields (description, tenant lists, segments, minimum versions) live in the resource body.\n\nDereference the returned resourceUri (octopus://spaces/{spaceName}/projects/{projectId}/featuretoggles/{slug}) for the full toggle body.\n\nUse update_feature_toggle to flip an environment on/off or change rollout percentages on an existing toggle. This MCP server does not expose toggle creation, deletion, renaming, or rollout-group management \u2014 direct customers to the Octopus UI for those.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -6355,13 +6355,13 @@
               "skip": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "Pagination offset (≥ 0)."
+                "description": "Pagination offset (\u2265 0)."
               },
               "take": {
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 100,
-                "description": "Pagination page size (1–100, server-side cap)."
+                "description": "Pagination page size (1\u2013100, server-side cap)."
               }
             },
             "required": [
@@ -6374,7 +6374,7 @@
         },
         {
           "name": "grep_task_log",
-          "description": "Search a server task's activity log with grep-style semantics. Returns only matching lines (with optional symmetric context windows). This is the canonical way to inspect task logs — there is no full-log resource URI, because exposing one would tempt callers to inhale multi-megabyte bodies when grep is almost always the better primitive.\n\nUse this when you know what to look for (a specific error string, a step name, a pattern). For structured access to the activity tree (step hierarchy, categories, timing) use the octopus://spaces/{spaceName}/tasks/{taskId}/details resource instead.\n\nParameter conventions mirror GNU grep so the schema is self-explanatory:\n- pattern (regex by default; set fixedString:true for literal text)\n- caseInsensitive   (-i)\n- invertMatch       (-v)\n- fixedString       (-F)\n- beforeContext     (-B)\n- afterContext      (-A)\n- maxCount          (-m)\n\nResponse includes totalMatches (true count across the whole log), totalLines, the matched lines with 1-indexed lineNumber, optional before/after context arrays, and a taskDetailsResourceUri for the structured fall-through.",
+          "description": "Search a server task's activity log with grep-style semantics. Returns only matching lines (with optional symmetric context windows). This is the canonical way to inspect task logs \u2014 there is no full-log resource URI, because exposing one would tempt callers to inhale multi-megabyte bodies when grep is almost always the better primitive.\n\nUse this when you know what to look for (a specific error string, a step name, a pattern). For structured access to the activity tree (step hierarchy, categories, timing) use the octopus://spaces/{spaceName}/tasks/{taskId}/details resource instead.\n\nParameter conventions mirror GNU grep so the schema is self-explanatory:\n- pattern (regex by default; set fixedString:true for literal text)\n- caseInsensitive   (-i)\n- invertMatch       (-v)\n- fixedString       (-F)\n- beforeContext     (-B)\n- afterContext      (-A)\n- maxCount          (-m)\n\nResponse includes totalMatches (true count across the whole log), totalLines, the matched lines with 1-indexed lineNumber, optional before/after context arrays, and a taskDetailsResourceUri for the structured fall-through.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -6389,7 +6389,7 @@
               "pattern": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Regex (default) or literal substring (when fixedString=true). Anchors and groups behave as in JavaScript RegExp. Tested against each log line independently — the same model as `grep`."
+                "description": "Regex (default) or literal substring (when fixedString=true). Anchors and groups behave as in JavaScript RegExp. Tested against each log line independently \u2014 the same model as `grep`."
               },
               "caseInsensitive": {
                 "type": "boolean",
@@ -6430,7 +6430,7 @@
               "stripPrefixes": {
                 "type": "boolean",
                 "default": false,
-                "description": "Strip the timestamp/level prefix (e.g. `04:36:40   Fatal    | `) from each line before pattern matching AND in the returned line/context text. Default false. Turn this on when greping for words that collide with level names (Fatal, Error, Warn) or when you want clean message-only output. Note: when on, your pattern will not match against the prefix — searching for `Fatal` won't find Fatal-level lines."
+                "description": "Strip the timestamp/level prefix (e.g. `04:36:40   Fatal    | `) from each line before pattern matching AND in the returned line/context text. Default false. Turn this on when greping for words that collide with level names (Fatal, Error, Warn) or when you want clean message-only output. Note: when on, your pattern will not match against the prefix \u2014 searching for `Fatal` won't find Fatal-level lines."
               }
             },
             "required": [
@@ -6444,14 +6444,14 @@
         },
         {
           "name": "grep_llms_txt",
-          "description": "Search the Octopus API catalog at octopus://api/llms.txt with grep-style semantics. The catalog is large (~300+ KB) — call this rather than reading the resource body directly.\n\nllms.txt is structured as:\n- Authentication and Space Selection sections (top of file)\n- Endpoints section: one '### {Category}' heading per resource family (Accounts, ActionTemplates, Channels, Releases, …) and one bullet per endpoint of the form\n    `- \\`METHOD /path\\` - description | Prefixes (pick one): /{spaceId}, /spaces/{spaceIdentifier} | ?queryParams → ReturnType`\n- Steps section: deployment step types (Octopus.* ActionType) and their configurable property keys.\n\nUseful patterns:\n- 'POST /releases'   — find write endpoints under a resource family\n- 'DELETE '          — enumerate delete endpoints\n- '### Channels'     — jump to a section heading\n- 'Body: Create.*Command' — find endpoints that take a Create command body\n\nParameter conventions mirror GNU grep:\n- pattern (regex by default; set fixedString:true for literal text)\n- caseInsensitive   (-i)\n- invertMatch       (-v)\n- fixedString       (-F)\n- beforeContext     (-B)\n- afterContext      (-A)\n- maxCount          (-m)\n\nResponse: totalMatches (true count across the whole file), totalLines, the matched lines with 1-indexed lineNumber, optional before/after context arrays, and catalogResourceUri for the structured fall-through.",
+          "description": "Search the Octopus API catalog at octopus://api/llms.txt with grep-style semantics. The catalog is large (~300+ KB) \u2014 call this rather than reading the resource body directly.\n\nllms.txt is structured as:\n- Authentication and Space Selection sections (top of file)\n- Endpoints section: one '### {Category}' heading per resource family (Accounts, ActionTemplates, Channels, Releases, \u2026) and one bullet per endpoint of the form\n    `- \\`METHOD /path\\` - description | Prefixes (pick one): /{spaceId}, /spaces/{spaceIdentifier} | ?queryParams \u2192 ReturnType`\n- Steps section: deployment step types (Octopus.* ActionType) and their configurable property keys.\n\nUseful patterns:\n- 'POST /releases'   \u2014 find write endpoints under a resource family\n- 'DELETE '          \u2014 enumerate delete endpoints\n- '### Channels'     \u2014 jump to a section heading\n- 'Body: Create.*Command' \u2014 find endpoints that take a Create command body\n\nParameter conventions mirror GNU grep:\n- pattern (regex by default; set fixedString:true for literal text)\n- caseInsensitive   (-i)\n- invertMatch       (-v)\n- fixedString       (-F)\n- beforeContext     (-B)\n- afterContext      (-A)\n- maxCount          (-m)\n\nResponse: totalMatches (true count across the whole file), totalLines, the matched lines with 1-indexed lineNumber, optional before/after context arrays, and catalogResourceUri for the structured fall-through.",
           "inputSchema": {
             "type": "object",
             "properties": {
               "pattern": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Regex (default) or literal substring (when fixedString=true). Tested against each line of llms.txt independently — same model as `grep`."
+                "description": "Regex (default) or literal substring (when fixedString=true). Tested against each line of llms.txt independently \u2014 same model as `grep`."
               },
               "caseInsensitive": {
                 "type": "boolean",
@@ -6499,7 +6499,7 @@
         },
         {
           "name": "execute",
-          "description": "Reach Octopus REST endpoints not covered by the curated tools. Use this only after grep_llms_txt has shown you the right method and path.\n\n**Method gating is hard-coded server-side, three tiers:**\n\n  - GET    → read tier: always allowed (subject to toolset allowlist + sensitive denylist).\n  - POST/PUT/PATCH → write tier: blocked when --read-only is set; requires user confirmation via elicitation otherwise.\n  - DELETE → delete tier: requires --allow-deletes (and is blocked when --read-only is set) AND a stronger user confirmation.\n\nThe HTTP method enum is the gate. The tool will not honour any 'isRead' flag the agent invents — the runtime classifies based on the actual method.\n\n**Other gates** (in order):\n  0. Path shape: must be '/api' or start with '/api/'. Absolute URLs, '~/api/...', '/octopus/portal/...', query strings, fragments, '..' segments, and percent-encoded slashes are all rejected up front.\n  1. Sensitive denylist: API key endpoints and catastrophic deletes (DELETE /api/users/{id}, DELETE /api/spaces/{id}) are always blocked.\n  2. Path allowlist — only applied when --toolsets has narrowed the active set. With every toolset enabled (the default, or explicit --toolsets all) any path under /api is reachable subject to the other gates; when toolsets are narrowed, paths only resolve if their owning toolset is enabled so disabling a toolset (e.g. 'certificates') makes its endpoints unreachable even on GET.\n  3. Elicitation on every non-GET, with a stronger message for DELETE.\n\nDiscover endpoints with grep_llms_txt. Use octopus://api/capabilities to see which toolsets are enabled and whether write/delete modes are on.",
+          "description": "Reach Octopus REST endpoints not covered by the curated tools. Use this only after grep_llms_txt has shown you the right method and path.\n\n**Method gating is hard-coded server-side, three tiers:**\n\n  - GET    \u2192 read tier: always allowed (subject to toolset allowlist + sensitive denylist).\n  - POST/PUT/PATCH \u2192 write tier: blocked when --read-only is set; requires user confirmation via elicitation otherwise.\n  - DELETE \u2192 delete tier: requires --allow-deletes (and is blocked when --read-only is set) AND a stronger user confirmation.\n\nThe HTTP method enum is the gate. The tool will not honour any 'isRead' flag the agent invents \u2014 the runtime classifies based on the actual method.\n\n**Other gates** (in order):\n  0. Path shape: must be '/api' or start with '/api/'. Absolute URLs, '~/api/...', '/octopus/portal/...', query strings, fragments, '..' segments, and percent-encoded slashes are all rejected up front.\n  1. Sensitive denylist: API key endpoints and catastrophic deletes (DELETE /api/users/{id}, DELETE /api/spaces/{id}) are always blocked.\n  2. Path allowlist \u2014 only applied when --toolsets has narrowed the active set. With every toolset enabled (the default, or explicit --toolsets all) any path under /api is reachable subject to the other gates; when toolsets are narrowed, paths only resolve if their owning toolset is enabled so disabling a toolset (e.g. 'certificates') makes its endpoints unreachable even on GET.\n  3. Elicitation on every non-GET, with a stronger message for DELETE.\n\nDiscover endpoints with grep_llms_txt. Use octopus://api/capabilities to see which toolsets are enabled and whether write/delete modes are on.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -6512,12 +6512,12 @@
                   "PATCH",
                   "DELETE"
                 ],
-                "description": "HTTP method. The method itself is the read/write/delete classifier — GET is read-only, POST/PUT/PATCH are blocked when --read-only is set, DELETE additionally requires --allow-deletes. The agent cannot bypass this by lying about intent."
+                "description": "HTTP method. The method itself is the read/write/delete classifier \u2014 GET is read-only, POST/PUT/PATCH are blocked when --read-only is set, DELETE additionally requires --allow-deletes. The agent cannot bypass this by lying about intent."
               },
               "path": {
                 "type": "string",
                 "minLength": 1,
-                "description": "Server-relative path under the Octopus REST API. MUST be exactly '/api' or start with '/api/' — e.g. '/api/spaces/Spaces-1/feeds' or '/api/Spaces-1/projects'. Do NOT pass an absolute URL ('https://octopus.example/api/...'), an SDK-relative path ('~/api/...'), or a host-relative path outside /api ('/octopus/portal/...'); they are all rejected. Query parameters go in `query`, not in this string. Discover valid paths via grep_llms_txt."
+                "description": "Server-relative path under the Octopus REST API. MUST be exactly '/api' or start with '/api/' \u2014 e.g. '/api/spaces/Spaces-1/feeds' or '/api/Spaces-1/projects'. Do NOT pass an absolute URL ('https://octopus.example/api/...'), an SDK-relative path ('~/api/...'), or a host-relative path outside /api ('/octopus/portal/...'); they are all rejected. Query parameters go in `query`, not in this string. Discover valid paths via grep_llms_txt."
               },
               "query": {
                 "type": "object",
@@ -6548,7 +6548,7 @@
         },
         {
           "name": "read_resource",
-          "description": "Universal fetch for any 'octopus://' URI returned by any other tool. Use this whenever you see fields like 'resourceUri' or 'taskResourceUri' in a response and need the full body.\n\nHow to use:\n- Pass the URI string verbatim. Examples: 'octopus://spaces/Default/releases/Releases-42', 'octopus://spaces/Default/tasks/ServerTasks-7', 'octopus://spaces/Default/tasks/ServerTasks-7/details'.\n- The response 'mimeType' tells you how to interpret 'text': 'application/json' → parse as JSON.\n\nThis tool is the backstop for clients that do not natively implement the MCP 'resources/read' primitive. Clients that DO support resources/read (Claude Code, MCP Inspector) can call it directly and skip this tool. Either path returns byte-identical bodies.\n\nTools that return resource URIs include: find_releases, get_deployment_from_url, get_task_from_url, and others. When in doubt, call read_resource on any 'octopus://' string you encounter.\n\nNote: there is intentionally no octopus://...tasks/{id}/log resource. Call the grep_task_log tool to search task logs without inhaling the full body.",
+          "description": "Universal fetch for any 'octopus://' URI returned by any other tool. Use this whenever you see fields like 'resourceUri' or 'taskResourceUri' in a response and need the full body.\n\nHow to use:\n- Pass the URI string verbatim. Examples: 'octopus://spaces/Default/releases/Releases-42', 'octopus://spaces/Default/tasks/ServerTasks-7', 'octopus://spaces/Default/tasks/ServerTasks-7/details'.\n- The response 'mimeType' tells you how to interpret 'text': 'application/json' \u2192 parse as JSON.\n\nThis tool is the backstop for clients that do not natively implement the MCP 'resources/read' primitive. Clients that DO support resources/read (Claude Code, MCP Inspector) can call it directly and skip this tool. Either path returns byte-identical bodies.\n\nTools that return resource URIs include: find_releases, get_deployment_from_url, get_task_from_url, and others. When in doubt, call read_resource on any 'octopus://' string you encounter.\n\nNote: there is intentionally no octopus://...tasks/{id}/log resource. Call the grep_task_log tool to search task logs without inhaling the full body.",
           "inputSchema": {
             "type": "object",
             "properties": {
@@ -6975,6 +6975,21 @@
           }
         }
       ],
+      "lazy": true
+    },
+    {
+      "name": "unleash",
+      "command": "node",
+      "args": [
+        "packages/unleash-server/dist/index.js"
+      ],
+      "env": {
+        "UNLEASH_URL": "https://the-career-caddy.com/unleash/api",
+        "UNLEASH_ADMIN_TOKEN": "*:*.FT7dAXpyt1yslhlG3c7GpBB1rA1iiaHyIonyraxcSN8",
+        "UNLEASH_PROJECT": "default",
+        "UNLEASH_ENVIRONMENT": "development"
+      },
+      "toolPrefix": "unleash",
       "lazy": true
     }
   ]
